@@ -11,6 +11,7 @@ import {
   initScrollProgress,
   initScrollReveal,
   initTerminal,
+  initWordReveal,
 } from './effects.ts';
 import { initProjectFilters, initProjectGalleries, initProjectToggles } from './projects.ts';
 import { initContactForm, initCopyEmail } from './contact.ts';
@@ -22,6 +23,7 @@ const features: Array<() => void> = [
   initMobileNav,
   initActiveNavLink,
   initScrollReveal,
+  initWordReveal,
   initScrollProgress,
   initCountUp,
   initCardSpotlight,

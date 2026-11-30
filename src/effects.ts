@@ -32,6 +32,31 @@ export function initScrollReveal(): void {
   for (const el of targets) observer.observe(el);
 }
 
+/* ---------- Headings that light up word by word as they scroll through ---------- */
+// Wraps each word of a [data-word-reveal] heading in a span with its own slice of the
+// heading's view timeline; the animation itself lives in CSS. Only plain-text headings
+// are split, and only where the browser can run the effect.
+export function initWordReveal(): void {
+  if (prefersReducedMotion() || !CSS.supports('animation-timeline: view()')) return;
+  for (const heading of findAll(document, '[data-word-reveal]', HTMLElement)) {
+    if (heading.children.length) continue;
+    const words = (heading.textContent ?? '').trim().split(/\s+/);
+    const step = 30 / words.length;
+    const parts: Node[] = [];
+    words.forEach((word, i) => {
+      const span = document.createElement('span');
+      span.className = 'word';
+      span.textContent = word;
+      span.style.setProperty('--word-start', `${8 + i * step}%`);
+      span.style.setProperty('--word-end', `${8 + (i + 1) * step + 6}%`);
+      if (i) parts.push(document.createTextNode(' '));
+      parts.push(span);
+    });
+    heading.replaceChildren(...parts);
+    heading.classList.add('is-split');
+  }
+}
+
 /* ---------- Animated monochrome background (soft drifting glow, canvas 2D) ---------- */
 interface Orb {
   baseX: number;
@@ -114,7 +139,7 @@ const TERMINAL_LINES: readonly TerminalLine[] = [
   { cmd: 'cat focus.txt' },
   { out: 'Blue team defense · Prompt security · Applied ML' },
   { cmd: 'ls certifications/' },
-  { out: 'CySA+  Security+  SecAI+  Network+  AZ-900  AB-900' },
+  { out: 'CySA+  Security+  SecAI+  Network+  CC  AZ-900  AB-900' },
   { cmd: './connect --location "Brussels, BE"' },
   { out: 'status: open to opportunities ✓' },
 ];

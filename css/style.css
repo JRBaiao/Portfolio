@@ -311,6 +311,21 @@ input, textarea { font-family: inherit; }
   font-size: clamp(2.2rem, 4.4vw, 3.4rem);
   letter-spacing: -0.02em;
 }
+/* The name drifts up, shrinks slightly and blurs away over the first stretch of
+   scrolling. Pure CSS: browsers without scroll-driven animations show it static. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-title {
+      animation: hero-title-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 45vh;
+      transform-origin: 0 50%;
+    }
+  }
+}
+@keyframes hero-title-out {
+  to { opacity: 0; transform: translateY(-40px) scale(0.96); filter: blur(6px); }
+}
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
@@ -918,6 +933,57 @@ body:has(.screenshot-dialog[open]) { overflow: hidden; }
   .scroll-progress { animation: scroll-progress linear both; animation-timeline: scroll(root); }
 }
 @keyframes scroll-progress { to { transform: scaleX(1); } }
+
+/* Scroll-linked effects: progress follows the scroll position, so they rewind when
+   scrolling back up. They move elements with the individual translate/scale/rotate
+   properties so hover lifts (which use transform) keep working, and browsers without
+   scroll-driven animations simply show everything static. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Hero terminal tilts back and fades as it leaves the top of the screen. Its
+       keyframes only set the end state, so the one-shot .reveal fade still runs first. */
+    .hero { perspective: 1400px; }
+    .hero-header .terminal {
+      transform-origin: 50% 100%;
+      animation: terminal-out linear both;
+      animation-timeline: view();
+      animation-range: exit -60% exit 80%;
+    }
+
+    /* "What I do" cards rise into place in a staggered wave instead of fading in once */
+    .card-grid > .card.reveal { opacity: 1; --reveal-distance: 0px; }
+    .card-grid > .card {
+      animation: card-rise linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 30%;
+    }
+    .card-grid > .card:nth-child(2) { animation-range: cover 6% cover 36%; }
+    .card-grid > .card:nth-child(3) { animation-range: cover 12% cover 42%; }
+
+    /* Featured screenshots zoom up to full size, then drift a little slower than the page */
+    .work-preview-image { overflow: clip; }
+    .work-preview-image img {
+      animation: shot-parallax linear both;
+      animation-timeline: view();
+    }
+
+    /* Section headings light up word by word (words are wrapped by initWordReveal) */
+    [data-word-reveal].is-split { view-timeline-name: --heading; }
+    [data-word-reveal] .word {
+      animation: word-light linear both;
+      animation-timeline: --heading;
+      animation-range: cover var(--word-start) cover var(--word-end);
+    }
+  }
+}
+@keyframes terminal-out { to { opacity: 0; rotate: x 18deg; translate: 0 -32px; scale: 0.94; } }
+@keyframes card-rise { from { opacity: 0; translate: 0 56px; scale: 0.95; } }
+@keyframes shot-parallax {
+  0% { scale: 0.9; translate: 0 18px; }
+  45% { scale: 1; translate: 0 0; }
+  100% { scale: 1; translate: 0 -14px; }
+}
+@keyframes word-light { from { opacity: 0.16; } }
 
 /* View transitions: crossfade between pages, and the featured screenshots on the home
    page morph into the same screenshots on the projects page. The fixed chrome gets its

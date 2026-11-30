@@ -112,6 +112,26 @@
     );
     for (const el of targets) observer.observe(el);
   }
+  function initWordReveal() {
+    if (prefersReducedMotion() || !CSS.supports("animation-timeline: view()")) return;
+    for (const heading of findAll(document, "[data-word-reveal]", HTMLElement)) {
+      if (heading.children.length) continue;
+      const words = (heading.textContent ?? "").trim().split(/\s+/);
+      const step = 30 / words.length;
+      const parts = [];
+      words.forEach((word, i) => {
+        const span = document.createElement("span");
+        span.className = "word";
+        span.textContent = word;
+        span.style.setProperty("--word-start", `${8 + i * step}%`);
+        span.style.setProperty("--word-end", `${8 + (i + 1) * step + 6}%`);
+        if (i) parts.push(document.createTextNode(" "));
+        parts.push(span);
+      });
+      heading.replaceChildren(...parts);
+      heading.classList.add("is-split");
+    }
+  }
   function initBackgroundCanvas() {
     const canvas = find(document, "#bg-canvas", HTMLCanvasElement);
     const ctx = canvas?.getContext("2d");
@@ -172,7 +192,7 @@
     { cmd: "cat focus.txt" },
     { out: "Blue team defense \xB7 Prompt security \xB7 Applied ML" },
     { cmd: "ls certifications/" },
-    { out: "CySA+  Security+  SecAI+  Network+  AZ-900  AB-900" },
+    { out: "CySA+  Security+  SecAI+  Network+  CC  AZ-900  AB-900" },
     { cmd: './connect --location "Brussels, BE"' },
     { out: "status: open to opportunities \u2713" }
   ];
@@ -740,6 +760,7 @@ void main() {
     initMobileNav,
     initActiveNavLink,
     initScrollReveal,
+    initWordReveal,
     initScrollProgress,
     initCountUp,
     initCardSpotlight,
